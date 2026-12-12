@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Bogor City · Atlas</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link
+      rel="preload"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/files/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.5/files/inter-latin-wght-normal.woff2)
+          format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      :root {
+        --ink: #181a2a;
+        --muted: #62687b;
+        --rule: #e7e8ef;
+        --soft: #f4f5f9;
+        --accent: #5745e8;
+        --shadow: 0 3px 8px #2523440c, 0 8px 28px #24234017;
+        --edge: 24px;
+        --panel: 306px;
+        --head: 72px;
+        font-family: Inter, system-ui, sans-serif;
+        color: var(--ink);
+        font-size: 14px;
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd0dc transparent;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+        background: #e9ece9;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a,
+      input {
+        touch-action: manipulation;
+      }
+      button {
+        border: 0;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 550;
+        transition:
+          background 0.16s,
+          color 0.16s,
+          box-shadow 0.16s;
+        padding: 0;
+      }
+      button:hover {
+        background: var(--soft);
+      }
+      button:active {
+        background: #e8e8f5;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #978cff;
+        outline-offset: 2px;
+      }
+      ::selection {
+        background: #e2ddff;
+      }
+      input,
+      textarea {
+        caret-color: var(--accent);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg.lucide {
+        width: 18px;
+        height: 18px;
+        stroke-width: 1.85;
+        flex: none;
+      }
+      button.small {
+        width: 32px;
+        height: 32px;
+        color: var(--muted);
+        flex: none;
+      }
+      button.small:hover {
+        color: var(--ink);
+      }
+      .surface {
+        background: white;
+        box-shadow: var(--shadow);
+        border-radius: 15px;
+      }
+      .outline,
+      .primary {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .outline {
+        box-shadow: inset 0 0 0 1px #dcdee7;
+      }
+      .primary {
+        background: var(--accent);
+        color: white;
+      }
+      .primary:hover {
+        background: #4634ce;
+      }
+      .primary:active {
+        background: #3829b0;
+      }
+      header {
+        height: var(--head);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 var(--edge);
+        position: relative;
+        background: white;
+        box-shadow: 0 1px 5px #19193412;
+        z-index: 5;
+      }
+      .identity,
+      .actions,
+      .brand,
+      .search,
+      .line,
+      .section-title,
+      .items button,
+      .option,
+      .status,
+      .row {
+        display: flex;
+        align-items: center;
+      }
+      .identity,
+      .actions {
+        flex: 1;
+      }
+      .identity {
+        gap: 20px;
+        min-width: 0;
+      }
+      .brand {
+        gap: 9px;
+        font-size: 24px;
+        font-weight: 740;
+        letter-spacing: -0.04em;
+      }
+      .brand svg {
+        width: 34px;
+        height: 36px;
+      }
+      .divider {
+        width: 1px;
+        background: #dddfe7;
+        height: 26px;
+        flex: none;
+      }
+      #maps {
+        padding: 9px 6px;
+        min-width: 0;
+        margin-left: -6px;
+        font-weight: 600;
+      }
+      #maps svg {
+        color: var(--muted);
+        width: 16px;
+      }
+      #map-name,
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .actions {
+        gap: 12px;
+        justify-content: flex-end;
+      }
+      .search {
+        position: relative;
+        background: #f6f7fa;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        height: 42px;
+        padding: 0 12px;
+        gap: 10px;
+        color: var(--muted);
+        width: min(34vw, 450px);
+      }
+      .search:focus-within {
+        box-shadow: 0 0 0 3px #5745e815;
+        border-color: #968ff0;
+        background: white;
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        color: var(--ink);
+        outline: none;
+        border: 0;
+        padding: 0;
+        font-size: 13px;
+        height: 100%;
+      }
+      .search input::placeholder {
+        color: #63697b;
+      }
+      kbd {
+        padding: 1px 7px;
+        background: white;
+        border: 1px solid #dfe1e9;
+        border-radius: 5px;
+        font:
+          13px/19px Inter,
+          sans-serif;
+        color: #707688;
+      }
+      .dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        min-width: 100%;
+        max-height: min(380px, 60dvh);
+        overflow: auto;
+        padding: 6px;
+        color: var(--ink);
+        border-radius: 12px;
+      }
+      .option {
+        width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+        padding: 12px 10px;
+        font-size: 13px;
+        gap: 10px;
+      }
+      .option svg:last-child:not(:only-child) {
+        margin-left: auto;
+      }
+      .active-option,
+      .option:hover {
+        background: #f1efff;
+        color: #4535c7;
+      }
+      .dropdown p {
+        font-size: 13px;
+        padding: 12px;
+        color: var(--muted);
+      }
+      #map-menu {
+        top: calc(100% - 6px);
+        left: 130px;
+        width: 236px;
+        min-width: 0;
+        max-width: calc(100vw - 32px);
+      }
+      #mobile-search,
+      #cancel-search {
+        display: none;
+      }
+      main {
+        position: relative;
+        height: calc(100dvh - var(--head));
+        isolation: isolate;
+      }
+      #map {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: #e9eee7;
+        font-family: inherit;
+      }
+      .floating {
+        position: absolute;
+        z-index: 2;
+      }
+      #layers {
+        width: var(--panel);
+        left: var(--edge);
+        top: var(--edge);
+        max-height: calc(100% - 2 * var(--edge) - 52px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform-origin: top left;
+        animation: appear 0.18s ease-out;
+      }
+      .section-title,
+      .line,
+      .row {
+        justify-content: space-between;
+      }
+      .section-title {
+        padding: 14px 14px 14px 20px;
+        border-bottom: 1px solid var(--rule);
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        font-weight: 670;
+        gap: 10px;
+      }
+      h2 svg.lucide {
+        width: 20px;
+        height: 20px;
+      }
+      .scroll {
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      .group {
+        padding: 7px 12px 7px 13px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .line {
+        gap: 4px;
+      }
+      .toggle {
+        padding: 9px 4px;
+        flex: 1;
+        min-width: 0;
+        justify-content: flex-start;
+        font-size: 13px;
+        font-weight: 610;
+        gap: 9px;
+      }
+      .toggle svg:first-child {
+        height: 15px;
+        width: 15px;
+        stroke-width: 2.4;
+        color: var(--muted);
+        transition: transform 0.18s;
+      }
+      .toggle[aria-expanded='true'] svg:first-child {
+        transform: rotate(90deg);
+      }
+      .toggle svg:nth-child(2) {
+        color: var(--accent);
+        width: 17px;
+      }
+      .count {
+        font-size: 11px;
+        font-weight: 620;
+        background: #f0f1f6;
+        border-radius: 6px;
+        padding: 2px 6px;
+        color: #555a70;
+      }
+      .eye[aria-pressed='true'] {
+        color: #373b50;
+      }
+      .eye[aria-pressed='false'] {
+        color: #8b8fa0;
+      }
+      .eye[aria-pressed='false'] .lucide-eye,
+      .eye[aria-pressed='true'] .lucide-eye-off {
+        display: none;
+      }
+      .items {
+        margin: 2px 0 4px;
+      }
+      .items button {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 8px 10px 8px 30px;
+        gap: 11px;
+        font-size: 13px;
+        text-align: left;
+        font-weight: 470;
+        color: #363a4f;
+      }
+      .items button:hover {
+        background: #f5f4fc;
+      }
+      .items small {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .swatch {
+        flex: none;
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 1.6px solid var(--color);
+        background: color-mix(in srgb, var(--color) 45%, white);
+        border-radius: 4px;
+      }
+      .point-dot {
+        border-radius: 50%;
+        background: var(--accent);
+        width: 9px;
+        height: 9px;
+        flex: none;
+        margin: 2px;
+      }
+      .opacity {
+        display: flex;
+        align-items: center;
+        margin: 12px 9px 11px;
+        gap: 13px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .opacity input {
+        appearance: none;
+        margin: 0;
+        min-width: 0;
+        flex: 1;
+        height: 5px;
+        border-radius: 5px;
+        background: linear-gradient(to right, var(--accent) var(--amount), #e7e8f0 var(--amount));
+        cursor: pointer;
+      }
+      .opacity input::-webkit-slider-thumb {
+        appearance: none;
+        background: white;
+        border: 2.5px solid var(--accent);
+        box-shadow: 0 1px 4px #1c184423;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+      }
+      .opacity input::-moz-range-thumb {
+        width: 11px;
+        height: 11px;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        background: white;
+      }
+      .opacity output {
+        width: 33px;
+        text-align: right;
+        color: #474b61;
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+      }
+      .basemaps {
+        padding: 18px 20px 19px;
+      }
+      h3 {
+        font-size: 13px;
+        font-weight: 620;
+      }
+      .choices {
+        display: flex;
+        gap: 10px;
+        margin-top: 13px;
+      }
+      .choices button {
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .choices button:hover {
+        background: none;
+        color: var(--accent);
+      }
+      .choices button[aria-pressed='true'] {
+        font-weight: 650;
+        color: var(--accent);
+      }
+      .preview {
+        height: 55px;
+        width: 100%;
+        border-radius: 8px;
+        position: relative;
+        background: center/cover #eef0f3;
+        box-shadow: inset 0 0 0 1px #20263810;
+      }
+      .choices button:hover .preview {
+        box-shadow: 0 0 0 2px #c6bff9;
+      }
+      .choices [aria-pressed='true'] .preview {
+        box-shadow:
+          0 0 0 2px var(--accent),
+          inset 0 0 0 2px white;
+      }
+      .preview svg.lucide {
+        display: none;
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 16px;
+        height: 16px;
+        stroke-width: 3;
+        padding: 2px;
+        background: var(--accent);
+        color: white;
+        border-radius: 50%;
+      }
+      .choices [aria-pressed='true'] svg {
+        display: block;
+      }
+      #show-layers {
+        top: var(--edge);
+        left: var(--edge);
+        padding: 0 14px;
+        height: 44px;
+        font-size: 13px;
+        border-radius: 11px;
+      }
+      .tools {
+        right: var(--edge);
+        top: var(--edge);
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border-radius: 12px;
+        padding: 3px;
+        gap: 1px;
+      }
+      .stack button {
+        width: 38px;
+        height: 38px;
+        position: relative;
+      }
+      .stack button + button:before {
+        position: absolute;
+        top: -1px;
+        content: '';
+        width: 26px;
+        height: 1px;
+        background: var(--rule);
+      }
+      .stack svg.lucide {
+        width: 20px;
+        height: 20px;
+      }
+      .compass {
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-content: center;
+      }
+      .compass svg {
+        width: 34px;
+        height: 40px;
+      }
+      .status {
+        bottom: var(--edge);
+        left: var(--edge);
+        gap: 18px;
+      }
+      .coordinates {
+        height: 36px;
+        padding: 0 12px;
+        gap: 9px;
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        border-radius: 9px;
+        color: #40455b;
+      }
+      .coordinates svg.lucide {
+        width: 15px;
+        height: 15px;
+        color: #62677b;
+      }
+      .coordinates svg:last-child {
+        margin-left: 2px;
+      }
+      .leaflet-control-scale {
+        pointer-events: none;
+      }
+      .leaflet-control-scale-line {
+        background: none;
+        text-shadow:
+          0 0 3px white,
+          0 0 3px white;
+        color: #353a49;
+        font:
+          550 11px Inter,
+          sans-serif;
+        text-align: center;
+        padding: 0 4px 3px;
+        border: 2px solid #393e4b;
+        border-top: 0;
+      }
+      .leaflet-control-attribution {
+        font:
+          10px/17px Inter,
+          sans-serif;
+        border-radius: 5px 0 0;
+        color: #52586b;
+      }
+      .leaflet-control-attribution a {
+        color: #444966;
+      }
+      .satellite .leaflet-control-scale-line {
+        color: white;
+        border-color: white;
+        text-shadow: 0 1px 3px #000;
+      }
+      .pin {
+        filter: drop-shadow(0 2px 2px #24155755);
+        transition: scale 0.15s;
+        transform-origin: bottom center;
+      }
+      .leaflet-marker-icon:hover .pin,
+      .leaflet-marker-icon:focus .pin {
+        scale: 1.16;
+      }
+      .district-label {
+        display: grid;
+        place-content: center;
+        text-align: center;
+        white-space: nowrap;
+        font:
+          700 11px/1.3 Inter,
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.075em;
+        color: #393450;
+        text-shadow:
+          0 0 2px white,
+          0 0 3px white,
+          0 0 5px white,
+          0 0 6px white;
+        pointer-events: none;
+      }
+      .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .leaflet-popup-content {
+        margin: 18px 22px 18px 18px;
+        min-width: 180px;
+        max-height: 35dvh;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .leaflet-popup-content strong {
+        display: block;
+        font-size: 15px;
+        letter-spacing: -0.02em;
+        margin: 0 8px 7px 0;
+      }
+      .leaflet-popup-content p {
+        margin: 4px 0;
+        color: var(--muted);
+      }
+      .leaflet-popup-content button {
+        margin-top: 10px;
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .leaflet-container a.leaflet-popup-close-button {
+        top: 4px;
+        right: 4px;
+        border-radius: 50%;
+      }
+      .leaflet-tooltip {
+        font:
+          550 12px Inter,
+          sans-serif;
+        color: var(--ink);
+        border: 0;
+        border-radius: 7px;
+        padding: 7px 10px;
+        box-shadow: var(--shadow);
+      }
+      dialog {
+        border: 0;
+        width: min(440px, calc(100vw - 28px));
+        padding: 22px;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #15152b52;
+      }
+      dialog[open],
+      .dropdown:not([hidden]) {
+        animation: appear 0.16s ease-out;
+      }
+      dialog p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin: 12px 0 18px;
+      }
+      dialog .actions {
+        margin-top: 16px;
+      }
+      .drop {
+        width: 100%;
+        height: 119px;
+        border: 1.5px dashed #b3abd9;
+        background: #f8f7ff;
+        flex-direction: column;
+        color: #4937cc;
+        font-size: 13px;
+      }
+      .drop:hover,
+      .dragging {
+        background: #ebe8ff;
+      }
+      .drop svg.lucide {
+        width: 24px;
+        height: 24px;
+      }
+      .field {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid #d9dbe6;
+        padding: 11px;
+        font-size: 13px;
+        background: #fafbfd;
+      }
+      textarea.field {
+        resize: vertical;
+        min-height: 80px;
+        margin-top: 14px;
+      }
+      #error {
+        color: #b72d3f;
+        margin-bottom: 0;
+      }
+      #toast {
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 13px;
+        color: white;
+        background: #22243b;
+        box-shadow: var(--shadow);
+        max-width: min(90vw, 420px);
+        width: max-content;
+        z-index: 4;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0.5;
+          transform: translateY(-4px);
+        }
+      }
+      @media (max-height: 770px) {
+        :root {
+          --edge: 16px;
+          --head: 64px;
+        }
+        .group {
+          padding-block: 5px;
+        }
+        .items button {
+          padding-block: 6px;
+        }
+        .section-title {
+          padding-block: 10px;
+        }
+        .basemaps {
+          padding-block: 14px;
+        }
+        .preview {
+          height: 49px;
+        }
+        .opacity {
+          margin-block: 10px;
+        }
+        .status {
+          bottom: 21px;
+        }
+      }
+      @media (max-width: 960px) {
+        :root {
+          --edge: 16px;
+          --panel: 284px;
+        }
+        .identity {
+          gap: 12px;
+        }
+        .actions {
+          gap: 7px;
+        }
+        .actions .outline,
+        .actions .primary {
+          padding-inline: 12px;
+        }
+        header {
+          gap: 10px;
+        }
+        .search {
+          width: 31vw;
+        }
+        .brand {
+          font-size: 21px;
+        }
+        .brand svg {
+          width: 29px;
+        }
+        .items button {
+          padding-left: 20px;
+        }
+      }
+      @media (max-width: 760px) {
+        :root {
+          --head: 60px;
+          --edge: 12px;
+        }
+        header {
+          gap: 6px;
+        }
+        .identity {
+          gap: 10px;
+          flex: auto;
+        }
+        .actions {
+          flex: 0;
+          gap: 4px;
+        }
+        header .actions button {
+          width: 36px;
+          height: 36px;
+          padding: 0;
+        }
+        header .outline {
+          box-shadow: none;
+        }
+        header .actions span,
+        .search,
+        kbd,
+        .brand span {
+          display: none;
+        }
+        #mobile-search,
+        #cancel-search {
+          display: inline-flex;
+        }
+        .searching .identity,
+        .searching .actions {
+          display: none;
+        }
+        .searching .search {
+          display: flex;
+          width: 100%;
+        }
+        .searching .dropdown {
+          top: calc(100% + 13px);
+        }
+        #map-menu {
+          left: 12px;
+        }
+        .brand svg {
+          width: 30px;
+        }
+        #maps {
+          font-size: 13px;
+          gap: 6px;
+        }
+        #layers {
+          width: min(320px, calc(100% - 80px));
+          max-height: calc(100% - 78px);
+        }
+        .tools {
+          gap: 10px;
+        }
+        .stack button {
+          width: 35px;
+          height: 36px;
+        }
+        .compass {
+          width: 44px;
+          height: 44px;
+        }
+        .status {
+          bottom: 27px;
+          gap: 12px;
+        }
+        .coordinates {
+          font-size: 11px;
+          padding: 0 9px;
+        }
+        .leaflet-control-attribution {
+          font-size: 9px;
+        }
+        .district-label {
+          font-size: 9px;
+        }
+        #show-layers {
+          height: 40px;
+        }
+        .leaflet-popup-content {
+          max-width: 58vw;
+        }
+        #toast {
+          bottom: 80px;
+        }
+      }
+      @media (max-width: 410px) {
+        .leaflet-control-scale-line {
+          max-width: 95px;
+        }
+        .coordinates svg:first-child {
+          display: none;
+        }
+        .items button {
+          padding-left: 15px;
+        }
+        .toggle {
+          gap: 6px;
+        }
+        .basemaps {
+          padding-inline: 15px;
+        }
+      }
+      @media (max-height: 440px) {
+        .tools {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+        .compass {
+          display: none;
+        }
+        .stack button {
+          width: 32px;
+          height: 32px;
+        }
+        .status {
+          bottom: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path fill="#5745e8" d="M1 10Q1 8 3 7L13 2V28L3 33Q1 34 1 32Z" />
+            <path fill="#897bff" d="M13 2L24 8V34L13 28Z" />
+            <path fill="#4936d9" d="M24 8L33 3Q35 2 35 4V26Q35 28 33 29L24 34Z" />
+            <path fill="none" stroke="white" stroke-width="2.5" d="M1 24L13 12L24 21L35 11" /></svg
+          ><span>Atlas</span>
+        </div>
+        <div class="divider"></div>
+        <button id="maps" aria-expanded="false" aria-controls="map-menu">
+          <span id="map-name" class="truncate">Bogor City</span><i data-lucide="chevron-down"></i>
+        </button>
+        <div id="map-menu" class="dropdown surface" hidden>
+          <button id="bogor" class="option">
+            <i data-lucide="map"></i>Bogor City<i data-lucide="check"></i>
+          </button>
+          <button id="custom" class="option" hidden>
+            <i data-lucide="file-json"></i><span class="truncate"></span><i data-lucide="check"></i>
+          </button>
+          <button class="option import"><i data-lucide="plus"></i>Import another map</button>
+        </div>
+      </div>
+      <div class="search">
+        <i data-lucide="search"></i
+        ><input
+          id="query"
+          type="search"
+          autocomplete="off"
+          placeholder="Search places and districts..."
+          aria-label="Search map features"
+          aria-controls="results"
+        /><kbd>/</kbd>
+        <button class="small" id="cancel-search" aria-label="Close search"><i data-lucide="x"></i></button>
+        <div class="dropdown surface" id="results" hidden></div>
+      </div>
+      <div class="actions">
+        <button id="mobile-search" aria-label="Search map"><i data-lucide="search"></i></button>
+        <button class="outline import" aria-label="Import data">
+          <i data-lucide="upload"></i><span>Import data</span>
+        </button>
+        <button class="primary" id="share" aria-label="Share map">
+          <i data-lucide="share-2"></i><span>Share</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="map" aria-label="Interactive map"></div>
+      <button id="show-layers" class="surface floating" aria-controls="layers" hidden>
+        <i data-lucide="layers"></i>Layers
+      </button>
+      <aside id="layers" class="surface floating" aria-label="Map layers">
+        <div class="section-title">
+          <h2><i data-lucide="layers"></i>Map layers</h2>
+          <button class="small" id="collapse" aria-label="Collapse layers" title="Collapse layers">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+        <div class="scroll">
+          <section class="group" id="points">
+            <div class="line">
+              <button class="toggle" aria-expanded="false" aria-controls="point-list">
+                <i data-lucide="chevron-right"></i><i data-lucide="map-pin"></i>Points of interest<span
+                  class="count"
+                ></span></button
+              ><button class="small eye" aria-label="Show points" aria-pressed="true">
+                <i data-lucide="eye"></i><i data-lucide="eye-off"></i>
+              </button>
+            </div>
+            <div class="items" id="point-list" hidden></div>
+          </section>
+          <section class="group" id="areas">
+            <div class="line">
+              <button class="toggle" aria-expanded="true" aria-controls="area-options">
+                <i data-lucide="chevron-right"></i><i data-lucide="pentagon"></i
+                ><span id="area-name">Districts</span><span class="count"></span></button
+              ><button class="small eye" aria-label="Show polygons" aria-pressed="true">
+                <i data-lucide="eye"></i><i data-lucide="eye-off"></i>
+              </button>
+            </div>
+            <div id="area-options">
+              <div class="items" id="area-list"></div>
+              <label class="opacity"
+                >Opacity<input
+                  type="range"
+                  id="opacity"
+                  min="0"
+                  max="100"
+                  value="30"
+                  style="--amount: 30%"
+                /><output for="opacity">30%</output></label
+              >
+            </div>
+          </section>
+          <section class="basemaps">
+            <h3>Basemap</h3>
+            <div class="choices">
+              <button data-base="streets" aria-pressed="true">
+                <span
+                  class="preview"
+                  style="
+                    background-image: url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/13/4246/6526);
+                  "
+                  ><i data-lucide="check"></i></span
+                >Streets
+              </button>
+              <button data-base="satellite" aria-pressed="false">
+                <span
+                  class="preview"
+                  style="
+                    background-image: url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/13/4246/6526);
+                  "
+                  ><i data-lucide="check"></i></span
+                >Satellite
+              </button>
+              <button data-base="light" aria-pressed="false">
+                <span
+                  class="preview"
+                  style="
+                    background-image: url(https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/13/4246/6526);
+                  "
+                  ><i data-lucide="check"></i></span
+                >Light
+              </button>
+            </div>
+          </section>
+        </div>
+      </aside>
+      <div class="floating tools">
+        <div class="surface compass" title="North up">
+          <svg viewBox="0 0 36 44" aria-label="North">
+            <path stroke="#333647" stroke-width="1.7" fill="none" d="M15.6 10V4L20.4 10V4" />
+            <path fill="#ed5353" d="M18 12L25 26L18 23L11 26Z" />
+            <path fill="#333649" d="M18 39L25 26L18 28L11 26Z" />
+          </svg>
+        </div>
+        <div class="stack surface">
+          <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen">
+            <i data-lucide="maximize"></i>
+          </button>
+          <button id="fit" aria-label="Fit map to data" title="Fit map to data">
+            <i data-lucide="scan"></i>
+          </button>
+          <button id="locate" aria-label="My location" title="My location">
+            <i data-lucide="locate-fixed"></i>
+          </button>
+        </div>
+        <div class="stack surface">
+          <button id="plus" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
+          <button id="minus" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
+        </div>
+      </div>
+      <div class="floating status">
+        <button
+          class="surface coordinates"
+          id="coords"
+          title="Copy map center coordinates"
+          aria-label="Copy map center coordinates"
+        >
+          <i data-lucide="crosshair"></i><span></span><i data-lucide="copy"></i>
+        </button>
+      </div>
+      <div id="toast" class="floating" role="status" hidden></div>
+    </main>
+    <dialog class="surface" id="importer" aria-labelledby="import-title">
+      <div class="row">
+        <h2 id="import-title">Import GeoJSON</h2>
+        <button class="close small" aria-label="Close import"><i data-lucide="x"></i></button>
+      </div>
+      <p>
+        Open points and polygons in a new map. Use longitude, latitude (WGS 84). Your data stays in this tab.
+      </p>
+      <input type="file" accept=".json,.geojson,application/geo+json,application/json" id="file" hidden />
+      <button class="drop" id="drop"><i data-lucide="file-up"></i>Choose or drop a GeoJSON file</button>
+      <textarea
+        class="field"
+        id="paste"
+        placeholder="Or paste GeoJSON here"
+        aria-label="GeoJSON text"
+      ></textarea>
+      <p id="error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="outline close">Cancel</button><button id="load" class="primary">Open map</button>
+      </div>
+    </dialog>
+    <dialog class="surface" id="sharing" aria-labelledby="share-title">
+      <div class="row">
+        <h2 id="share-title">Share map</h2>
+        <button class="close small" aria-label="Close sharing"><i data-lucide="x"></i></button>
+      </div>
+      <p id="instructions"></p>
+      <input class="field" id="link" readonly aria-label="Map link" />
+      <div class="actions">
+        <button class="outline" id="export"><i data-lucide="download"></i>GeoJSON</button
+        ><button class="primary" id="copy"><i data-lucide="link"></i>Copy link</button>
+      </div>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.0.1/dist/protomaps-leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="districts">
+[{"type":"Feature","properties":{"name":"Bogor Barat","area_km2":23.3176,"label":[-6.578,106.769]},"geometry":{"type":"Polygon","coordinates":[[[106.764486,-6.532566],[106.764276,-6.533221],[106.765154,-6.533995],[106.765302,-6.534607],[106.764929,-6.535302],[106.765449,-6.53575],[106.765029,-6.536541],[106.765122,-6.537318],[106.764179,-6.538314],[106.765052,-6.539868],[106.766237,-6.540372],[106.76705,-6.540271],[106.767917,-6.541023],[106.768546,-6.542402],[106.768584,-6.543209],[106.76907,-6.543904],[106.769569,-6.545359],[106.769428,-6.546115],[106.770249,-6.546397],[106.771233,-6.547971],[106.771731,-6.549838],[106.772365,-6.550889],[106.77347,-6.551166],[106.773388,-6.551941],[106.773762,-6.552183],[106.773673,-6.553631],[106.774571,-6.554826],[106.775534,-6.557088],[106.775133,-6.558177],[106.775764,-6.560993],[106.775416,-6.561667],[106.775464,-6.562279],[106.775881,-6.563023],[106.776155,-6.563072],[106.777003,-6.564463],[106.777867,-6.564465],[106.778597,-6.564843],[106.779335,-6.56648],[106.779356,-6.567905],[106.780032,-6.569673],[106.780559,-6.570339],[106.781062,-6.571862],[106.781477,-6.572317],[106.782177,-6.573638],[106.783632,-6.575668],[106.784174,-6.576733],[106.784687,-6.575119],[106.783853,-6.57475],[106.783338,-6.57421],[106.783279,-6.573268],[106.784714,-6.573238],[106.788018,-6.5733],[106.787933,-6.575112],[106.787714,-6.585522],[106.787661,-6.58626],[106.787784,-6.589432],[106.786947,-6.589645],[106.786088,-6.590324],[106.785308,-6.589299],[106.78487,-6.587964],[106.784488,-6.587471],[106.783157,-6.586535],[106.78244,-6.58727],[106.782016,-6.588871],[106.781555,-6.588872],[106.781151,-6.588379],[106.780055,-6.589534],[106.779738,-6.590405],[106.779922,-6.591366],[106.780526,-6.59231],[106.781322,-6.592929],[106.781876,-6.592786],[106.783407,-6.592046],[106.78465,-6.592144],[106.784725,-6.592807],[106.782681,-6.594963],[106.782729,-6.595598],[106.783174,-6.596005],[106.782917,-6.597183],[106.782483,-6.597973],[106.782561,-6.598449],[106.783125,-6.599122],[106.784381,-6.599374],[106.785635,-6.598277],[106.786226,-6.598137],[106.787718,-6.598435],[106.788616,-6.599472],[106.787963,-6.599892],[106.787859,-6.60029],[106.788366,-6.600949],[106.789126,-6.601292],[106.790648,-6.601694],[106.791596,-6.60218],[106.791496,-6.603019],[106.790845,-6.604029],[106.790983,-6.604563],[106.792009,-6.604204],[106.792464,-6.604272],[106.792476,-6.607693],[106.793106,-6.608238],[106.794524,-6.61077],[106.794781,-6.613421],[106.795573,-6.614846],[106.795047,-6.615398],[106.796439,-6.616817],[106.795182,-6.617796],[106.795171,-6.619012],[106.794167,-6.618887],[106.79367,-6.619392],[106.792793,-6.619825],[106.792749,-6.620522],[106.792137,-6.620719],[106.791545,-6.620368],[106.791136,-6.620518],[106.790973,-6.621079],[106.789212,-6.620881],[106.789072,-6.620089],[106.789352,-6.61945],[106.788844,-6.616865],[106.789839,-6.615503],[106.790733,-6.615351],[106.791202,-6.614919],[106.79106,-6.61387],[106.790636,-6.613861],[106.790766,-6.613388],[106.790301,-6.613162],[106.79015,-6.612236],[106.790395,-6.611248],[106.789328,-6.611387],[106.789263,-6.610663],[106.789708,-6.610389],[106.789646,-6.609538],[106.78753,-6.608667],[106.786879,-6.608828],[106.786156,-6.609321],[106.785603,-6.609959],[106.781892,-6.612148],[106.781894,-6.611007],[106.781218,-6.610891],[106.779489,-6.610861],[106.779562,-6.610006],[106.779697,-6.60956],[106.779724,-6.608395],[106.779267,-6.60838],[106.77926,-6.607918],[106.778682,-6.607899],[106.778662,-6.607153],[106.778152,-6.60715],[106.778159,-6.606724],[106.777115,-6.606677],[106.77707,-6.606278],[106.776061,-6.606369],[106.775516,-6.606232],[106.775169,-6.605261],[106.775431,-6.604573],[106.775236,-6.603651],[106.7746,-6.60312],[106.77452,-6.601996],[106.774501,-6.601962],[106.773374,-6.601633],[106.772256,-6.601706],[106.771225,-6.601955],[106.770623,-6.601174],[106.769996,-6.600144],[106.769919,-6.59905],[106.768631,-6.598883],[106.768049,-6.59704],[106.768086,-6.596054],[106.766851,-6.595173],[106.766544,-6.594803],[106.766605,-6.593745],[106.766434,-6.593161],[106.766324,-6.592055],[106.765745,-6.590746],[106.765146,-6.590368],[106.765377,-6.589952],[106.765077,-6.588994],[106.76457,-6.588101],[106.763803,-6.587495],[106.763721,-6.587364],[106.763966,-6.587045],[106.764335,-6.587387],[106.764369,-6.58661],[106.7635,-6.586025],[106.763381,-6.585157],[106.762789,-6.584558],[106.76256,-6.583533],[106.762897,-6.583116],[106.762326,-6.582996],[106.762131,-6.582992],[106.761796,-6.582441],[106.760562,-6.582328],[106.760007,-6.581191],[106.759077,-6.580977],[106.758222,-6.580076],[106.758153,-6.579317],[106.757695,-6.57892],[106.757086,-6.57887],[106.756495,-6.578491],[106.756403,-6.57756],[106.755499,-6.577129],[106.755005,-6.576481],[106.753991,-6.576459],[106.75316,-6.576072],[106.751675,-6.573935],[106.751672,-6.573931],[106.751336,-6.573414],[106.749718,-6.572412],[106.749209,-6.572292],[106.746989,-6.572738],[106.746447,-6.572804],[106.745976,-6.573681],[106.746118,-6.574488],[106.744539,-6.575513],[106.744528,-6.576267],[106.743344,-6.575553],[106.742376,-6.575371],[106.741251,-6.575494],[106.740818,-6.574963],[106.741083,-6.573658],[106.740697,-6.57322],[106.739163,-6.572529],[106.738521,-6.571546],[106.738472,-6.57108],[106.740112,-6.570587],[106.740493,-6.570238],[106.741229,-6.570166],[106.742002,-6.568722],[106.741997,-6.568287],[106.74139,-6.568044],[106.740489,-6.568206],[106.740113,-6.567999],[106.740453,-6.566923],[106.739684,-6.56719],[106.739625,-6.566349],[106.739524,-6.565692],[106.738353,-6.565215],[106.737476,-6.565918],[106.73751,-6.566726],[106.737155,-6.567186],[106.735651,-6.565589],[106.735374,-6.56501],[106.735402,-6.564048],[106.734837,-6.559897],[106.735412,-6.559723],[106.735489,-6.559307],[106.735252,-6.559025],[106.7355,-6.556662],[106.735463,-6.554652],[106.735974,-6.554628],[106.736139,-6.554153],[106.737135,-6.554862],[106.737777,-6.554719],[106.736473,-6.55278],[106.73709,-6.552608],[106.737494,-6.55173],[106.737303,-6.549659],[106.738874,-6.548426],[106.739162,-6.547626],[106.7392,-6.546333],[106.738772,-6.546255],[106.738935,-6.545732],[106.739887,-6.546011],[106.7401,-6.544389],[106.739195,-6.544212],[106.739528,-6.543672],[106.739901,-6.542337],[106.740488,-6.54209],[106.740884,-6.542684],[106.742191,-6.543084],[106.743954,-6.543769],[106.745767,-6.543826],[106.746538,-6.543612],[106.746937,-6.543847],[106.746945,-6.544818],[106.74773,-6.545614],[106.74823,-6.54611],[106.747894,-6.547674],[106.748722,-6.547874],[106.749565,-6.547124],[106.750091,-6.547837],[106.750614,-6.549979],[106.751463,-6.550786],[106.752042,-6.551057],[106.753048,-6.550957],[106.753783,-6.550265],[106.75399,-6.548816],[106.754534,-6.548132],[106.755806,-6.54758],[106.756195,-6.547649],[106.756906,-6.547743],[106.75843,-6.548174],[106.758675,-6.548224],[106.760419,-6.549551],[106.760696,-6.54998],[106.761463,-6.549646],[106.76206,-6.549814],[106.762778,-6.549462],[106.76265,-6.548287],[106.762801,-6.547012],[106.763177,-6.546486],[106.763936,-6.546067],[106.764422,-6.545487],[106.765124,-6.543929],[106.765001,-6.543116],[106.76419,-6.542251],[106.764051,-6.540587],[106.763656,-6.539106],[106.763132,-6.536079],[106.762154,-6.534654],[106.761484,-6.53415],[106.762891,-6.533937],[106.763363,-6.533429],[106.763227,-6.533166],[106.763264,-6.532769],[106.764015,-6.532172],[106.764195,-6.53222],[106.764486,-6.532566]]]}},
+{"type":"Feature","properties":{"name":"Bogor Selatan","area_km2":30.4895,"label":[-6.6475,106.815]},"geometry":{"type":"Polygon","coordinates":[[[106.793193,-6.607319],[106.794379,-6.605763],[106.795483,-6.606259],[106.796561,-6.607072],[106.7976,-6.606949],[106.798659,-6.607961],[106.799159,-6.608065],[106.799395,-6.608733],[106.799843,-6.60865],[106.800272,-6.609065],[106.800865,-6.608854],[106.800838,-6.609509],[106.802223,-6.609719],[106.802726,-6.61066],[106.802684,-6.611065],[106.803776,-6.611794],[106.804658,-6.610575],[106.805137,-6.611237],[106.805596,-6.610908],[106.807499,-6.61293],[106.809033,-6.615173],[106.809552,-6.615729],[106.811398,-6.617311],[106.813256,-6.619058],[106.818811,-6.623384],[106.820982,-6.62543],[106.822248,-6.626836],[106.823631,-6.628685],[106.824107,-6.629609],[106.824746,-6.631265],[106.825726,-6.633423],[106.82656,-6.634472],[106.827628,-6.635443],[106.83118,-6.637776],[106.831454,-6.63736],[106.833195,-6.638668],[106.833097,-6.638791],[106.834915,-6.639983],[106.835224,-6.639562],[106.837784,-6.642036],[106.838666,-6.643011],[106.839176,-6.64323],[106.838655,-6.644245],[106.837434,-6.644768],[106.837868,-6.6456],[106.838525,-6.646118],[106.83908,-6.646841],[106.840219,-6.647624],[106.840845,-6.647578],[106.841483,-6.647865],[106.842292,-6.649191],[106.842495,-6.650001],[106.843014,-6.650416],[106.844309,-6.652051],[106.845077,-6.653246],[106.845278,-6.653295],[106.846528,-6.654679],[106.846744,-6.654561],[106.847285,-6.655289],[106.846376,-6.657359],[106.845324,-6.659809],[106.845131,-6.660334],[106.845084,-6.660503],[106.844881,-6.661436],[106.845021,-6.662704],[106.845631,-6.665102],[106.845894,-6.66613],[106.846443,-6.66849],[106.846478,-6.668661],[106.846559,-6.66912],[106.846819,-6.670656],[106.846843,-6.670806],[106.846966,-6.67164],[106.846995,-6.671853],[106.847112,-6.672609],[106.847363,-6.673753],[106.848113,-6.676227],[106.846959,-6.676633],[106.846522,-6.676726],[106.846468,-6.676739],[106.84577,-6.677004],[106.845138,-6.678104],[106.844347,-6.678281],[106.843773,-6.678682],[106.843118,-6.678877],[106.84127,-6.679298],[106.840289,-6.679352],[106.8402,-6.678946],[106.839865,-6.67865],[106.838693,-6.678491],[106.837966,-6.678628],[106.837753,-6.678688],[106.837656,-6.678713],[106.837124,-6.678606],[106.836268,-6.678464],[106.836068,-6.67839],[106.835555,-6.678837],[106.834673,-6.678819],[106.833608,-6.678526],[106.833219,-6.680079],[106.832853,-6.680334],[106.833377,-6.680512],[106.832747,-6.680861],[106.83262,-6.681308],[106.831488,-6.680889],[106.830875,-6.680927],[106.830824,-6.679951],[106.829379,-6.678609],[106.828843,-6.678566],[106.827803,-6.677937],[106.827286,-6.67727],[106.826351,-6.676984],[106.826207,-6.676234],[106.825008,-6.675768],[106.823931,-6.674895],[106.823381,-6.674997],[106.822226,-6.674693],[106.822184,-6.673681],[106.821945,-6.673284],[106.821112,-6.673088],[106.819753,-6.672198],[106.819062,-6.671999],[106.819137,-6.670157],[106.818573,-6.669039],[106.818391,-6.667477],[106.818498,-6.666263],[106.816977,-6.666151],[106.816306,-6.665454],[106.816173,-6.664697],[106.816528,-6.6638],[106.816302,-6.662713],[106.815721,-6.662185],[106.815738,-6.661473],[106.815288,-6.661026],[106.813601,-6.660353],[106.812723,-6.658904],[106.811331,-6.658383],[106.810407,-6.657051],[106.809861,-6.656694],[106.8089,-6.65643],[106.808711,-6.656002],[106.808704,-6.654282],[106.808401,-6.65234],[106.808497,-6.652094],[106.809815,-6.65086],[106.810459,-6.649425],[106.810568,-6.648582],[106.810465,-6.646419],[106.809578,-6.646259],[106.809216,-6.647535],[106.808812,-6.647898],[106.808602,-6.648658],[106.807865,-6.649378],[106.80755,-6.649575],[106.807148,-6.650571],[106.806468,-6.651171],[106.806248,-6.652076],[106.8058,-6.652168],[106.804431,-6.651252],[106.804872,-6.650406],[106.805397,-6.648697],[106.804115,-6.648441],[106.803392,-6.647714],[106.802705,-6.6483],[106.802568,-6.647848],[106.802182,-6.648127],[106.801659,-6.64778],[106.800648,-6.646348],[106.8003,-6.646265],[106.799425,-6.64673],[106.800079,-6.64548],[106.800438,-6.645321],[106.799512,-6.644721],[106.796291,-6.643654],[106.795156,-6.643701],[106.795501,-6.64393],[106.795497,-6.644811],[106.795165,-6.646022],[106.795274,-6.6466],[106.795015,-6.64755],[106.79526,-6.647956],[106.794428,-6.649026],[106.794627,-6.649333],[106.794287,-6.650618],[106.7938,-6.651723],[106.792514,-6.652885],[106.792224,-6.653745],[106.790583,-6.653136],[106.790406,-6.653444],[106.790405,-6.654775],[106.789407,-6.656495],[106.78929,-6.657038],[106.788663,-6.657492],[106.788214,-6.658326],[106.787851,-6.658363],[106.786957,-6.659216],[106.786362,-6.659255],[106.785963,-6.659681],[106.784762,-6.660374],[106.783972,-6.65945],[106.783138,-6.658829],[106.781531,-6.657892],[106.780879,-6.657162],[106.779423,-6.656602],[106.778867,-6.656925],[106.778585,-6.656698],[106.776945,-6.65685],[106.7759,-6.656132],[106.774897,-6.655998],[106.774415,-6.655441],[106.773033,-6.654834],[106.772093,-6.65391],[106.771971,-6.653823],[106.7716,-6.653705],[106.771775,-6.653403],[106.771824,-6.653316],[106.771924,-6.653186],[106.772564,-6.652825],[106.772942,-6.652558],[106.772998,-6.652478],[106.77329,-6.652114],[106.773567,-6.651866],[106.773699,-6.651775],[106.773963,-6.651585],[106.774183,-6.651378],[106.774694,-6.650953],[106.776297,-6.650347],[106.776848,-6.65],[106.776941,-6.649923],[106.777289,-6.649694],[106.777793,-6.649563],[106.778507,-6.648753],[106.779058,-6.648483],[106.7792,-6.648328],[106.780269,-6.646841],[106.780318,-6.646821],[106.781235,-6.645779],[106.782044,-6.645563],[106.782802,-6.645065],[106.782881,-6.644717],[106.783741,-6.643473],[106.783915,-6.642709],[106.783914,-6.642543],[106.783962,-6.642371],[106.784351,-6.641627],[106.784463,-6.641246],[106.784473,-6.641214],[106.784475,-6.641211],[106.784563,-6.641033],[106.785044,-6.640014],[106.785097,-6.63984],[106.785148,-6.639546],[106.785153,-6.639509],[106.785366,-6.638997],[106.7853,-6.638305],[106.785304,-6.636985],[106.785421,-6.636579],[106.785355,-6.636288],[106.785358,-6.636215],[106.785359,-6.636208],[106.786117,-6.635476],[106.786189,-6.633973],[106.787001,-6.632632],[106.787104,-6.632542],[106.788212,-6.631919],[106.78872,-6.630543],[106.789088,-6.629412],[106.789374,-6.628993],[106.789723,-6.62856],[106.790482,-6.627551],[106.789026,-6.62567],[106.788978,-6.625314],[106.788142,-6.625304],[106.787639,-6.625065],[106.787896,-6.624656],[106.787554,-6.624432],[106.787088,-6.624948],[106.786273,-6.62475],[106.786633,-6.623887],[106.78635,-6.622912],[106.78571,-6.622624],[106.785714,-6.62204],[106.786309,-6.621401],[106.785689,-6.62162],[106.784459,-6.621106],[106.784263,-6.620559],[106.784607,-6.619389],[106.784584,-6.618742],[106.783652,-6.618482],[106.783998,-6.617303],[106.784128,-6.617149],[106.784478,-6.616718],[106.784334,-6.616088],[106.783879,-6.616043],[106.7833,-6.615541],[106.782796,-6.614738],[106.782919,-6.614438],[106.781845,-6.613307],[106.781893,-6.612167],[106.781892,-6.612148],[106.785603,-6.609959],[106.786156,-6.609321],[106.786879,-6.608828],[106.78753,-6.608667],[106.789646,-6.609538],[106.789708,-6.610389],[106.789263,-6.610663],[106.789328,-6.611387],[106.790395,-6.611248],[106.79015,-6.612236],[106.790301,-6.613162],[106.790766,-6.613388],[106.790636,-6.613861],[106.79106,-6.61387],[106.791202,-6.614919],[106.790733,-6.615351],[106.789839,-6.615503],[106.788844,-6.616865],[106.789352,-6.61945],[106.789072,-6.620089],[106.789212,-6.620881],[106.790973,-6.621079],[106.791136,-6.620518],[106.791545,-6.620368],[106.792137,-6.620719],[106.792749,-6.620522],[106.792793,-6.619825],[106.79367,-6.619392],[106.794167,-6.618887],[106.795171,-6.619012],[106.795182,-6.617796],[106.796439,-6.616817],[106.795047,-6.615398],[106.795573,-6.614846],[106.794781,-6.613421],[106.794524,-6.61077],[106.793106,-6.608238],[106.793193,-6.607319]]]}},
+{"type":"Feature","properties":{"name":"Bogor Tengah","area_km2":8.3786,"label":[-6.586,106.798]},"geometry":{"type":"Polygon","coordinates":[[[106.787946,-6.572598],[106.788513,-6.57262],[106.788839,-6.573745],[106.788815,-6.575055],[106.791987,-6.574921],[106.792259,-6.574997],[106.79219,-6.576648],[106.791519,-6.57766],[106.791366,-6.578923],[106.792072,-6.579782],[106.792357,-6.580609],[106.792519,-6.581752],[106.791937,-6.583135],[106.792895,-6.582888],[106.793275,-6.582019],[106.794696,-6.581604],[106.795081,-6.580376],[106.795388,-6.580334],[106.795366,-6.579219],[106.795819,-6.579192],[106.796671,-6.579198],[106.796652,-6.578828],[106.797563,-6.578851],[106.799393,-6.57988],[106.797957,-6.581192],[106.79828,-6.582166],[106.799151,-6.582513],[106.799623,-6.583311],[106.801291,-6.583202],[106.801707,-6.583362],[106.801914,-6.582751],[106.803058,-6.58237],[106.803323,-6.581695],[106.804009,-6.581812],[106.805477,-6.581608],[106.80552,-6.581217],[106.80676,-6.580852],[106.808523,-6.581107],[106.808885,-6.58202],[106.810208,-6.582258],[106.811212,-6.58223],[106.810834,-6.583303],[106.811584,-6.584777],[106.811837,-6.586166],[106.811586,-6.587471],[106.811077,-6.588581],[106.809229,-6.589795],[106.808913,-6.590715],[106.808964,-6.591693],[106.814604,-6.591824],[106.815468,-6.591575],[106.815855,-6.591887],[106.815536,-6.592808],[106.815837,-6.593667],[106.816304,-6.594222],[106.81588,-6.595615],[106.816031,-6.596311],[106.815659,-6.598329],[106.806859,-6.604408],[106.806196,-6.603557],[106.805321,-6.601669],[106.804716,-6.601519],[106.802284,-6.602263],[106.802835,-6.603195],[106.803667,-6.603868],[106.804071,-6.604988],[106.805076,-6.605693],[106.806149,-6.607397],[106.807162,-6.608324],[106.806639,-6.609233],[106.804844,-6.609588],[106.80577,-6.610804],[106.805596,-6.610908],[106.805137,-6.611237],[106.804658,-6.610575],[106.803776,-6.611794],[106.802684,-6.611065],[106.802726,-6.61066],[106.802223,-6.609719],[106.800838,-6.609509],[106.800865,-6.608854],[106.800272,-6.609065],[106.799843,-6.60865],[106.799395,-6.608733],[106.799159,-6.608065],[106.798659,-6.607961],[106.7976,-6.606949],[106.796561,-6.607072],[106.795483,-6.606259],[106.794379,-6.605763],[106.793193,-6.607319],[106.793106,-6.608238],[106.792476,-6.607693],[106.792464,-6.604272],[106.792009,-6.604204],[106.790983,-6.604563],[106.790845,-6.604029],[106.791496,-6.603019],[106.791596,-6.60218],[106.790648,-6.601694],[106.789126,-6.601292],[106.788366,-6.600949],[106.787859,-6.60029],[106.787963,-6.599892],[106.788616,-6.599472],[106.787718,-6.598435],[106.786226,-6.598137],[106.785635,-6.598277],[106.784381,-6.599374],[106.783125,-6.599122],[106.782561,-6.598449],[106.782483,-6.597973],[106.782917,-6.597183],[106.783174,-6.596005],[106.782729,-6.595598],[106.782681,-6.594963],[106.784725,-6.592807],[106.78465,-6.592144],[106.783407,-6.592046],[106.781876,-6.592786],[106.781322,-6.592929],[106.780526,-6.59231],[106.779922,-6.591366],[106.779738,-6.590405],[106.780055,-6.589534],[106.781151,-6.588379],[106.781555,-6.588872],[106.782016,-6.588871],[106.78244,-6.58727],[106.783157,-6.586535],[106.784488,-6.587471],[106.78487,-6.587964],[106.785308,-6.589299],[106.786088,-6.590324],[106.786947,-6.589645],[106.787784,-6.589432],[106.787661,-6.58626],[106.787714,-6.585522],[106.787933,-6.575112],[106.788018,-6.5733],[106.787946,-6.572598]]]}},
+{"type":"Feature","properties":{"name":"Bogor Timur","area_km2":10.467,"label":[-6.61,106.822]},"geometry":{"type":"Polygon","coordinates":[[[106.832342,-6.59629],[106.832341,-6.596294],[106.832247,-6.596566],[106.83171,-6.598341],[106.831313,-6.600451],[106.831214,-6.601984],[106.831298,-6.604884],[106.83159,-6.609977],[106.831713,-6.612086],[106.832148,-6.614491],[106.832628,-6.616039],[106.833651,-6.618708],[106.833721,-6.618899],[106.835993,-6.62464],[106.836295,-6.625399],[106.838013,-6.629584],[106.838937,-6.631532],[106.839793,-6.632893],[106.84096,-6.634626],[106.844452,-6.639326],[106.846206,-6.641687],[106.84712,-6.64305],[106.847746,-6.64432],[106.84825,-6.646051],[106.848483,-6.647568],[106.848525,-6.64816],[106.848564,-6.649035],[106.848425,-6.650559],[106.848014,-6.652445],[106.847681,-6.652862],[106.847706,-6.653666],[106.847285,-6.655289],[106.846744,-6.654561],[106.846528,-6.654679],[106.845278,-6.653295],[106.845077,-6.653246],[106.844309,-6.652051],[106.843014,-6.650416],[106.842495,-6.650001],[106.842292,-6.649191],[106.841483,-6.647865],[106.840845,-6.647578],[106.840219,-6.647624],[106.83908,-6.646841],[106.838525,-6.646118],[106.837868,-6.6456],[106.837434,-6.644768],[106.838655,-6.644245],[106.839176,-6.64323],[106.838666,-6.643011],[106.837784,-6.642036],[106.835224,-6.639562],[106.834915,-6.639983],[106.833097,-6.638791],[106.833195,-6.638668],[106.831454,-6.63736],[106.83118,-6.637776],[106.827628,-6.635443],[106.82656,-6.634472],[106.825726,-6.633423],[106.824746,-6.631265],[106.824107,-6.629609],[106.823631,-6.628685],[106.822248,-6.626836],[106.820982,-6.62543],[106.818811,-6.623384],[106.813256,-6.619058],[106.811398,-6.617311],[106.809552,-6.615729],[106.809033,-6.615173],[106.807499,-6.61293],[106.805596,-6.610908],[106.80577,-6.610804],[106.804844,-6.609588],[106.806639,-6.609233],[106.807162,-6.608324],[106.806149,-6.607397],[106.805076,-6.605693],[106.804071,-6.604988],[106.803667,-6.603868],[106.802835,-6.603195],[106.802284,-6.602263],[106.804716,-6.601519],[106.805321,-6.601669],[106.806196,-6.603557],[106.806859,-6.604408],[106.815659,-6.598329],[106.816366,-6.597911],[106.817561,-6.59799],[106.817881,-6.599661],[106.818042,-6.59964],[106.818655,-6.604451],[106.818929,-6.604984],[106.822725,-6.605341],[106.823926,-6.60554],[106.82452,-6.605011],[106.825297,-6.605302],[106.826359,-6.605197],[106.827023,-6.604862],[106.827676,-6.603913],[106.827709,-6.603403],[106.827286,-6.603108],[106.827079,-6.602492],[106.827292,-6.602039],[106.827184,-6.600734],[106.826216,-6.600087],[106.825568,-6.600057],[106.825274,-6.599725],[106.825433,-6.59861],[106.824923,-6.598115],[106.825216,-6.597884],[106.825152,-6.596286],[106.829091,-6.596192],[106.832267,-6.596295],[106.832342,-6.59629]]]}},
+{"type":"Feature","properties":{"name":"Bogor Utara","area_km2":18.1275,"label":[-6.556,106.818]},"geometry":{"type":"Polygon","coordinates":[[[106.811527,-6.53984],[106.81141,-6.538777],[106.812784,-6.53868],[106.814294,-6.538928],[106.814412,-6.538599],[106.817519,-6.538756],[106.81805,-6.538687],[106.81875,-6.538141],[106.818497,-6.540647],[106.818206,-6.541443],[106.81829,-6.542356],[106.818674,-6.542604],[106.822912,-6.542745],[106.822905,-6.543162],[106.823398,-6.543504],[106.823538,-6.542554],[106.824016,-6.542498],[106.824541,-6.543256],[106.824397,-6.544866],[106.823288,-6.54506],[106.823129,-6.545268],[106.823693,-6.545899],[106.823509,-6.546641],[106.823937,-6.547193],[106.824671,-6.546432],[106.82544,-6.545115],[106.825492,-6.546049],[106.825971,-6.547751],[106.825976,-6.547756],[106.82653,-6.548193],[106.826531,-6.548194],[106.826721,-6.548334],[106.826733,-6.548343],[106.826956,-6.548541],[106.826984,-6.548566],[106.827363,-6.548932],[106.827364,-6.548933],[106.827682,-6.54919],[106.827684,-6.549191],[106.828182,-6.549609],[106.828293,-6.549706],[106.828953,-6.54994],[106.829289,-6.550353],[106.829867,-6.553348],[106.830068,-6.554113],[106.830189,-6.554624],[106.829769,-6.556372],[106.830255,-6.557192],[106.830256,-6.557193],[106.83028,-6.557222],[106.830612,-6.557878],[106.830282,-6.558542],[106.830086,-6.560686],[106.83035,-6.561074],[106.830937,-6.56175],[106.831551,-6.562579],[106.83196,-6.563039],[106.832028,-6.563093],[106.832017,-6.563871],[106.832163,-6.564087],[106.832539,-6.564131],[106.832577,-6.564167],[106.832733,-6.565279],[106.833882,-6.566109],[106.834455,-6.566823],[106.834904,-6.56804],[106.83496,-6.569427],[106.835154,-6.571213],[106.835737,-6.573325],[106.835587,-6.573569],[106.835921,-6.575186],[106.836362,-6.575996],[106.836687,-6.576667],[106.836896,-6.577032],[106.837945,-6.579862],[106.837305,-6.581735],[106.835448,-6.587197],[106.834416,-6.590124],[106.83368,-6.592302],[106.833645,-6.592546],[106.832342,-6.59629],[106.832267,-6.596295],[106.829091,-6.596192],[106.825152,-6.596286],[106.825216,-6.597884],[106.824923,-6.598115],[106.825433,-6.59861],[106.825274,-6.599725],[106.825568,-6.600057],[106.826216,-6.600087],[106.827184,-6.600734],[106.827292,-6.602039],[106.827079,-6.602492],[106.827286,-6.603108],[106.827709,-6.603403],[106.827676,-6.603913],[106.827023,-6.604862],[106.826359,-6.605197],[106.825297,-6.605302],[106.82452,-6.605011],[106.823926,-6.60554],[106.822725,-6.605341],[106.818929,-6.604984],[106.818655,-6.604451],[106.818042,-6.59964],[106.817881,-6.599661],[106.817561,-6.59799],[106.816366,-6.597911],[106.815659,-6.598329],[106.816031,-6.596311],[106.81588,-6.595615],[106.816304,-6.594222],[106.815837,-6.593667],[106.815536,-6.592808],[106.815855,-6.591887],[106.815468,-6.591575],[106.814604,-6.591824],[106.808964,-6.591693],[106.808913,-6.590715],[106.809229,-6.589795],[106.811077,-6.588581],[106.811586,-6.587471],[106.811837,-6.586166],[106.811584,-6.584777],[106.810834,-6.583303],[106.811212,-6.58223],[106.810208,-6.582258],[106.808885,-6.58202],[106.808523,-6.581107],[106.80676,-6.580852],[106.80552,-6.581217],[106.805477,-6.581608],[106.804009,-6.581812],[106.803323,-6.581695],[106.803058,-6.58237],[106.801914,-6.582751],[106.801707,-6.583362],[106.801291,-6.583202],[106.799623,-6.583311],[106.799151,-6.582513],[106.79828,-6.582166],[106.797957,-6.581192],[106.799393,-6.57988],[106.800922,-6.579158],[106.801017,-6.578086],[106.801704,-6.577125],[106.80223,-6.575822],[106.802741,-6.575513],[106.803909,-6.575274],[106.804811,-6.573913],[106.807263,-6.5711],[106.807634,-6.570098],[106.807174,-6.569458],[106.807597,-6.56814],[106.808078,-6.567805],[106.808153,-6.567212],[106.807979,-6.565149],[106.807495,-6.563755],[106.807806,-6.562664],[106.808818,-6.561962],[106.80976,-6.560384],[106.80986,-6.559368],[106.80894,-6.558238],[106.808613,-6.55683],[106.807697,-6.555791],[106.806337,-6.555364],[106.805981,-6.555063],[106.805606,-6.553649],[106.8057,-6.552621],[106.805384,-6.551704],[106.803886,-6.551353],[106.803185,-6.550714],[106.801925,-6.550152],[106.801986,-6.549369],[106.801603,-6.547911],[106.80118,-6.547334],[106.801162,-6.546396],[106.801446,-6.545505],[106.802156,-6.54468],[106.802463,-6.543588],[106.802236,-6.542986],[106.80101,-6.542823],[106.800415,-6.542453],[106.800358,-6.542221],[106.800345,-6.541997],[106.800317,-6.541169],[106.800405,-6.540674],[106.801341,-6.539514],[106.802503,-6.538855],[106.802995,-6.538222],[106.803624,-6.539811],[106.804129,-6.540152],[106.804716,-6.541079],[106.805914,-6.541042],[106.80584,-6.541777],[106.805815,-6.545258],[106.807538,-6.546303],[106.808207,-6.545795],[106.809398,-6.545847],[106.809383,-6.546471],[106.810037,-6.546442],[106.810048,-6.544918],[106.810214,-6.544212],[106.810942,-6.542238],[106.81108,-6.541173],[106.811527,-6.53984]]]}},
+{"type":"Feature","properties":{"name":"Tanah Sareal","area_km2":20.5903,"label":[-6.558,106.787]},"geometry":{"type":"Polygon","coordinates":[[[106.767877,-6.515292],[106.769295,-6.515319],[106.769571,-6.515088],[106.771308,-6.515389],[106.772197,-6.515124],[106.773147,-6.51513],[106.774153,-6.515388],[106.775862,-6.515437],[106.775993,-6.514972],[106.778488,-6.51517],[106.781311,-6.514489],[106.783814,-6.515082],[106.784576,-6.514903],[106.786337,-6.51484],[106.787509,-6.514573],[106.788205,-6.514642],[106.788848,-6.515454],[106.789254,-6.516673],[106.78901,-6.517198],[106.789726,-6.520433],[106.790337,-6.522504],[106.789906,-6.523405],[106.789663,-6.524717],[106.789752,-6.527403],[106.78992,-6.527794],[106.790926,-6.528254],[106.791774,-6.528282],[106.791952,-6.529701],[106.792947,-6.530251],[106.792814,-6.531264],[106.793675,-6.531581],[106.793686,-6.532216],[106.793425,-6.534322],[106.79326,-6.534291],[106.792997,-6.536503],[106.791346,-6.536332],[106.791203,-6.53784],[106.788764,-6.5378],[106.78862,-6.538332],[106.788733,-6.53974],[106.789647,-6.539677],[106.789953,-6.541676],[106.790052,-6.544157],[106.791092,-6.544233],[106.791086,-6.544432],[106.791921,-6.54437],[106.792435,-6.543777],[106.793564,-6.54417],[106.793095,-6.544701],[106.793088,-6.546039],[106.795552,-6.546341],[106.795554,-6.547193],[106.796003,-6.547464],[106.797121,-6.547647],[106.79681,-6.548871],[106.796489,-6.54927],[106.796278,-6.550889],[106.797076,-6.550995],[106.797294,-6.550669],[106.797959,-6.550737],[106.797989,-6.550381],[106.798701,-6.550527],[106.798757,-6.551479],[106.799383,-6.551712],[106.798807,-6.549018],[106.798776,-6.54704],[106.799708,-6.547183],[106.799501,-6.544244],[106.799923,-6.544114],[106.799781,-6.542507],[106.800415,-6.542453],[106.80101,-6.542823],[106.802236,-6.542986],[106.802463,-6.543588],[106.802156,-6.54468],[106.801446,-6.545505],[106.801162,-6.546396],[106.80118,-6.547334],[106.801603,-6.547911],[106.801986,-6.549369],[106.801925,-6.550152],[106.803185,-6.550714],[106.803886,-6.551353],[106.805384,-6.551704],[106.8057,-6.552621],[106.805606,-6.553649],[106.805981,-6.555063],[106.806337,-6.555364],[106.807697,-6.555791],[106.808613,-6.55683],[106.80894,-6.558238],[106.80986,-6.559368],[106.80976,-6.560384],[106.808818,-6.561962],[106.807806,-6.562664],[106.807495,-6.563755],[106.807979,-6.565149],[106.808153,-6.567212],[106.808078,-6.567805],[106.807597,-6.56814],[106.807174,-6.569458],[106.807634,-6.570098],[106.807263,-6.5711],[106.804811,-6.573913],[106.803909,-6.575274],[106.802741,-6.575513],[106.80223,-6.575822],[106.801704,-6.577125],[106.801017,-6.578086],[106.800922,-6.579158],[106.799393,-6.57988],[106.797563,-6.578851],[106.796652,-6.578828],[106.796671,-6.579198],[106.795819,-6.579192],[106.795366,-6.579219],[106.795388,-6.580334],[106.795081,-6.580376],[106.794696,-6.581604],[106.793275,-6.582019],[106.792895,-6.582888],[106.791937,-6.583135],[106.792519,-6.581752],[106.792357,-6.580609],[106.792072,-6.579782],[106.791366,-6.578923],[106.791519,-6.57766],[106.79219,-6.576648],[106.792259,-6.574997],[106.791987,-6.574921],[106.788815,-6.575055],[106.788839,-6.573745],[106.788513,-6.57262],[106.787946,-6.572598],[106.788018,-6.5733],[106.784714,-6.573238],[106.783279,-6.573268],[106.783338,-6.57421],[106.783853,-6.57475],[106.784687,-6.575119],[106.784174,-6.576733],[106.783632,-6.575668],[106.782177,-6.573638],[106.781477,-6.572317],[106.781062,-6.571862],[106.780559,-6.570339],[106.780032,-6.569673],[106.779356,-6.567905],[106.779335,-6.56648],[106.778597,-6.564843],[106.777867,-6.564465],[106.777003,-6.564463],[106.776155,-6.563072],[106.775881,-6.563023],[106.775464,-6.562279],[106.775416,-6.561667],[106.775764,-6.560993],[106.775133,-6.558177],[106.775534,-6.557088],[106.774571,-6.554826],[106.773673,-6.553631],[106.773762,-6.552183],[106.773388,-6.551941],[106.77347,-6.551166],[106.772365,-6.550889],[106.771731,-6.549838],[106.771233,-6.547971],[106.770249,-6.546397],[106.769428,-6.546115],[106.769569,-6.545359],[106.76907,-6.543904],[106.768584,-6.543209],[106.768546,-6.542402],[106.767917,-6.541023],[106.76705,-6.540271],[106.766237,-6.540372],[106.765052,-6.539868],[106.764179,-6.538314],[106.765122,-6.537318],[106.765029,-6.536541],[106.765449,-6.53575],[106.764929,-6.535302],[106.765302,-6.534607],[106.765154,-6.533995],[106.764276,-6.533221],[106.764486,-6.532566],[106.764195,-6.53222],[106.764552,-6.532258],[106.764337,-6.531156],[106.765029,-6.530249],[106.764582,-6.529346],[106.76462,-6.528994],[106.765406,-6.527816],[106.766098,-6.527334],[106.76511,-6.526505],[106.764954,-6.525864],[106.764352,-6.52519],[106.764753,-6.524138],[106.765099,-6.523802],[106.764299,-6.523054],[106.764373,-6.522331],[106.764905,-6.52166],[106.764686,-6.521199],[106.76536,-6.52022],[106.766293,-6.519684],[106.766019,-6.518956],[106.766365,-6.518128],[106.765561,-6.517851],[106.765437,-6.517236],[106.765006,-6.516686],[106.765652,-6.516078],[106.765091,-6.515495],[106.767877,-6.515292]]]}}]
+</script>
+    <script>
+      'use strict';
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => document.querySelectorAll(selector);
+      const mobile = matchMedia('(max-width:760px)');
+      const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const params = new URLSearchParams(location.hash.slice(1));
+      const map = L.map('map', {
+        zoomControl: false,
+        zoomSnap: 0.05,
+        zoomDelta: 1,
+        minZoom: 2,
+        maxZoom: 19,
+        zoomAnimation: motion,
+      });
+      const districtFeatures = JSON.parse($('#districts').textContent);
+      const districtNames = new Set(districtFeatures.map((f) => f.properties.name));
+      map.attributionControl.setPrefix(false);
+      const scale = L.control.scale({ imperial: false, maxWidth: 90 }).addTo(map);
+      $('.status').append(scale.getContainer());
+      let timer;
+      function notify(message) {
+        clearTimeout(timer);
+        $('#toast').textContent = message;
+        $('#toast').hidden = false;
+        timer = setTimeout(() => ($('#toast').hidden = true), 3500);
+      }
+      function element(tag, text, style) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (style) el.className = style;
+        return el;
+      }
+      if (window.lucide) lucide.createIcons();
+
+      // Render OpenMapTiles in Leaflet without a WebGL context.
+      function streets(url) {
+        const P = protomapsL;
+        const classes = (names) => (z, f) => names.includes(f.props.class);
+        const fill = (dataLayer, color, names) => ({
+          dataLayer,
+          filter: names && classes(names),
+          symbolizer: new P.PolygonSymbolizer({ fill: color }),
+        });
+        const line = (dataLayer, color, width, names, minzoom = 0) => ({
+          dataLayer,
+          minzoom,
+          filter: names && classes(names),
+          symbolizer: new P.LineSymbolizer({ color, width, lineCap: 'round', lineJoin: 'round' }),
+        });
+        const road = (names, color, width, minzoom) =>
+          line('transportation', color, (z) => width * Math.max(0.6, 2 ** ((z - 12) * 0.32)), names, minzoom);
+        const major = ['motorway', 'trunk', 'primary'];
+        const middle = ['secondary', 'tertiary'];
+        const label = { labelProps: ['name', 'name:en'], stroke: '#ffffff', width: 2, fill: '#687382' };
+        const place = (names) => (z, f) =>
+          names.includes(f.props.class) && (z >= 15 || !districtNames.has(f.props.name));
+        return P.leafletLayer({
+          url,
+          levelDiff: 0,
+          maxDataZoom: 14,
+          backgroundColor: '#f1f2ee',
+          attribution:
+            '<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>',
+          paintRules: [
+            fill('landcover', '#e5eedc', ['farmland', 'grass']),
+            fill('landcover', '#c7e5c3', ['wood', 'forest', 'scrub']),
+            fill('landuse', '#e9eae8', [
+              'residential',
+              'commercial',
+              'industrial',
+              'retail',
+              'suburb',
+              'neighbourhood',
+            ]),
+            fill('park', '#cde8c7'),
+            fill('landuse', '#c9e7bf', [
+              'forest',
+              'grass',
+              'golf_course',
+              'cemetery',
+              'park',
+              'stadium',
+              'recreation_ground',
+            ]),
+            fill('landuse', '#e6e4ed', ['university', 'school', 'hospital']),
+            fill('building', '#dcdedc'),
+            fill('water', '#a6d5f5'),
+            line('waterway', '#a4d4f5', 1.25),
+            line('waterway', '#97cbee', 2.5, ['river']),
+            road(['path', 'service', 'track'], '#ffffff', 0.65, 13),
+            road(['minor', 'residential', 'unclassified'], '#fff', 1.15, 10),
+            road(middle, '#d8dad9', 3.8),
+            road(middle, '#fff', 2.8),
+            road(['rail'], '#c0c1c0', 1.1),
+            road(major, '#ecc586', 5),
+            road(major, '#ffe2a5', 3.5),
+          ],
+          labelRules: [
+            {
+              dataLayer: 'place',
+              filter: place(['city', 'town', 'country', 'state']),
+              symbolizer: new P.CenteredTextSymbolizer({
+                ...label,
+                font: '600 14px sans-serif',
+                fill: '#525e72',
+              }),
+            },
+            {
+              dataLayer: 'place',
+              minzoom: 10,
+              filter: place(['suburb', 'village', 'quarter']),
+              symbolizer: new P.CenteredTextSymbolizer({ ...label, font: '500 12px sans-serif' }),
+            },
+            {
+              dataLayer: 'transportation_name',
+              minzoom: 12,
+              symbolizer: new P.LineLabelSymbolizer({ ...label, font: '11px sans-serif', fill: '#85858c' }),
+            },
+            {
+              dataLayer: 'place',
+              minzoom: 14,
+              filter: place(['neighbourhood', 'hamlet']),
+              symbolizer: new P.CenteredTextSymbolizer({ ...label, font: '12px sans-serif' }),
+            },
+          ],
+        });
+      }
+      const esri = (service, attribution, maxNativeZoom) =>
+        L.tileLayer(
+          `https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`,
+          { maxNativeZoom, maxZoom: 19, attribution },
+        );
+      const bases = {
+        streets: null,
+        satellite: esri('World_Imagery', 'Esri, Maxar, Earthstar Geographics, GIS User Community', 18),
+        light: esri('Canvas/World_Light_Gray_Base', 'Esri, HERE, Garmin, OpenStreetMap contributors', 16),
+      };
+      let base;
+      function setBase(key) {
+        if (base === key) return;
+        if (base && bases[base]) map.removeLayer(bases[base]);
+        base = key;
+        bases[key]?.addTo(map);
+        $('main').classList.toggle('satellite', key === 'satellite');
+        for (const b of $$('[data-base]')) b.setAttribute('aria-pressed', b.dataset.base === key);
+      }
+      for (const b of $$('[data-base]')) b.onclick = () => setBase(b.dataset.base);
+      async function loadStreets() {
+        if (window.protomapsL) {
+          try {
+            const response = await fetch('https://tiles.openfreemap.org/planet', {
+              signal: AbortSignal.timeout(4500),
+            });
+            if (response.ok) bases.streets = streets((await response.json()).tiles[0]);
+          } catch (error) {
+            console.warn('Using Esri streets:', error);
+          }
+        }
+        bases.streets ??= esri('World_Topo_Map', 'Esri, HERE, Garmin, OpenStreetMap contributors', 19);
+        if (base === 'streets') bases.streets.addTo(map);
+      }
+
+      // BIG district boundaries via Wilayah ID; landmarks from OpenStreetMap.
+      const districtSource = '<a href="https://github.com/dhanyyudi/wilayah-id">BIG · Wilayah ID</a>';
+      const landmarks = [
+        ['Taman Harmoni', 106.77872, -6.53192, 'Park'],
+        ['Terminal Ciparigi', 106.81565, -6.54244, 'Bus terminal'],
+        ['Marcopolo Water Adventure', 106.7826, -6.54783, 'Water park'],
+        ['Terminal Bubulak', 106.75528, -6.5709, 'Bus terminal'],
+        ['Taman Heulang', 106.80196, -6.56949, 'Park'],
+        ['Pasar Tanah Baru', 106.82163, -6.58298, 'Market'],
+        ['Pasar Gunung Batu', 106.77807, -6.59416, 'Market'],
+        ['Kebun Raya Bogor', 106.79942, -6.5983, 'Botanical garden'],
+        ['Universitas Pakuan', 106.81171, -6.59949, 'University'],
+        ['Taman Air SKI', 106.82188, -6.62281, 'Water park'],
+        ['Devoyage Bogor', 106.79514, -6.63823, 'Theme park'],
+        ['Stasiun Batutulis', 106.80974, -6.62614, 'Railway station'],
+      ];
+      const bogor = {
+        type: 'FeatureCollection',
+        name: 'Bogor City',
+        features: [
+          ...districtFeatures,
+          ...landmarks.map(([name, lng, lat, category]) => ({
+            type: 'Feature',
+            properties: { name, category },
+            geometry: { type: 'Point', coordinates: [lng, lat] },
+          })),
+        ],
+      };
+      const colors = ['#398bee', '#fc8b37', '#ebb017', '#ef6498', '#9062eb', '#14ae8b'];
+      const pin = L.divIcon({
+        className: '',
+        iconSize: [30, 36],
+        iconAnchor: [15, 34],
+        popupAnchor: [0, -30],
+        tooltipAnchor: [0, -32],
+        html: '<svg class="pin" width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M15 34C12 30 2 21 2 14a13 13 0 0 1 26 0c0 7-10 16-13 20Z" fill="#5540eb" stroke="white" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="white"/></svg>',
+      });
+      const groups = { points: L.featureGroup(), areas: L.featureGroup() };
+      const labels = L.layerGroup();
+      let dataset, custom, features, bounds;
+      const opacity = () => Number($('#opacity').value) / 100;
+      function refreshLabels() {
+        const visible = map.hasLayer(groups.areas) && map.getZoom() >= 11.7 && map.getZoom() < 15;
+        if (visible) labels.addTo(map);
+        else labels.remove();
+      }
+      function showGroup(key, visible) {
+        if (visible) groups[key].addTo(map);
+        else groups[key].remove();
+        $(`#${key} .eye`).setAttribute('aria-pressed', visible);
+        refreshLabels();
+      }
+      function expand(key, open) {
+        const button = $(`#${key} .toggle`);
+        button.setAttribute('aria-expanded', open);
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+      }
+      for (const key in groups) {
+        $(`#${key} .eye`).onclick = () => showGroup(key, !map.hasLayer(groups[key]));
+        $(`#${key} .toggle`).onclick = (e) =>
+          expand(key, e.currentTarget.getAttribute('aria-expanded') !== 'true');
+      }
+      function panel(open) {
+        $('#layers').hidden = !open;
+        $('#show-layers').hidden = open;
+      }
+      $('#collapse').onclick = () => panel(false);
+      $('#show-layers').onclick = () => panel(true);
+      panel(!mobile.matches);
+      mobile.onchange = () => {
+        panel(!mobile.matches);
+        map.invalidateSize();
+        fit();
+      };
+      function padding() {
+        const left = $('#layers').hidden || mobile.matches ? 0 : $('#layers').offsetWidth + 24;
+        return {
+          paddingTopLeft: [left + 24, 24],
+          paddingBottomRight: [mobile.matches ? 35 : 66, 48],
+          maxZoom: 16,
+          animate: false,
+        };
+      }
+      function fit(target = bounds) {
+        map.closePopup();
+        if (mobile.matches) panel(false);
+        map.fitBounds(target, padding());
+      }
+      function select(item) {
+        closeMenus();
+        if (mobile.matches) panel(false);
+        showGroup(item.key, true);
+        fit(item.layer.getBounds());
+        const center =
+          item.key === 'points' ? item.layer.getLayers()[0].getLatLng() : item.layer.getBounds().getCenter();
+        item.layer.openPopup(center);
+      }
+      function details(item) {
+        const body = element('div', '');
+        body.append(element('strong', item.name));
+        if (item.key === 'points') {
+          const [x, y] = item.feature.geometry.coordinates;
+          body.append(element('p', `${y.toFixed(5)}, ${x.toFixed(5)}`));
+        }
+        for (const [key, value] of Object.entries(item.feature.properties || {})) {
+          if (key === 'name' || value == null || typeof value === 'object') continue;
+          const title = key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
+          body.append(
+            element(
+              'p',
+              key === 'area_km2' && Number.isFinite(value)
+                ? `Area: ${value.toFixed(2)} km²`
+                : `${title}: ${value}`,
+            ),
+          );
+        }
+        const zoom = element('button', 'Zoom to feature');
+        zoom.onclick = () => fit(item.layer.getBounds());
+        body.append(zoom);
+        return body;
+      }
+      function entry(item) {
+        const button = element('button', '');
+        const dot = element('span', '', item.key === 'points' ? 'point-dot' : 'swatch');
+        dot.style.setProperty('--color', item.color);
+        button.append(dot, element('span', item.name, 'truncate'));
+        if (dataset === bogor && item.key === 'areas')
+          button.append(element('small', `${item.feature.properties.area_km2.toFixed(2)} km²`));
+        button.title = item.name;
+        button.onclick = () => select(item);
+        return button;
+      }
+      function render(data) {
+        map.closePopup();
+        if (dataset === bogor) map.attributionControl.removeAttribution(districtSource);
+        dataset = data;
+        const local = data === bogor;
+        if (local) map.attributionControl.addAttribution(districtSource);
+        features = [];
+        bounds = L.latLngBounds([]);
+        labels.clearLayers();
+        $('#map-name').textContent = data.name;
+        document.title = `${data.name} · Atlas`;
+        $('#area-name').textContent = local ? 'Districts' : 'Polygons';
+        $('#query').placeholder = local ? 'Search places and districts...' : 'Search map features...';
+        $('#bogor').lastElementChild.style.visibility = local ? 'visible' : 'hidden';
+        $('#custom').lastElementChild.style.visibility = local ? 'hidden' : 'visible';
+        for (const key in groups) {
+          groups[key].clearLayers();
+          $(`#${key} .items`).replaceChildren();
+        }
+        let areaIndex = 0;
+        for (const feature of data.features) {
+          const point = feature.geometry.type === 'Point';
+          const key = point ? 'points' : 'areas';
+          const name = String(
+            feature.properties?.name ||
+              feature.properties?.title ||
+              `${point ? 'Point' : 'Polygon'} ${features.length + 1}`,
+          );
+          const color = point ? '#5745e8' : colors[areaIndex++ % colors.length];
+          const layer = L.geoJSON(feature, {
+            pointToLayer: (_, latlng) =>
+              L.marker(latlng, { icon: pin, riseOnHover: true }).on('add', (e) =>
+                e.target.getElement().setAttribute('aria-label', name),
+              ),
+            style: { weight: 2, color, fillColor: color, fillOpacity: opacity(), smoothFactor: 0.65 },
+          });
+          const item = { key, name, feature, color, layer };
+          layer.bindPopup(() => details(item), { maxWidth: 270, autoPanPadding: [20, 54] });
+          layer.on('popupopen', (e) => {
+            if (!mobile.matches && !$('#layers').hidden) {
+              const overlap =
+                $('#layers').getBoundingClientRect().right +
+                14 -
+                e.popup.getElement().getBoundingClientRect().left;
+              if (overlap > 0) map.panBy([-overlap, 0], { animate: false });
+            }
+          });
+          if (point) layer.bindTooltip(element('span', name), { direction: 'top' });
+          else {
+            layer.on('mouseover', () =>
+              layer.setStyle({ weight: 3, fillOpacity: Math.min(1, opacity() + 0.1) }),
+            );
+            layer.on('mouseout', () => layer.setStyle({ weight: 2, fillOpacity: opacity() }));
+            if (local)
+              L.marker(feature.properties.label, {
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({
+                  className: 'district-label',
+                  iconSize: [0, 0],
+                  html: name.replace(' ', '<br>'),
+                }),
+              }).addTo(labels);
+          }
+          bounds.extend(layer.getBounds());
+          layer.addTo(groups[key]);
+          features.push(item);
+          $(`#${key} .items`).append(entry(item));
+        }
+        for (const key in groups) {
+          const size = groups[key].getLayers().length;
+          $(`#${key}`).hidden = !size;
+          $(`#${key} .count`).textContent = size;
+          showGroup(key, true);
+        }
+        expand('points', !groups.areas.getLayers().length);
+        expand('areas', true);
+        $('.scroll').scrollTop = 0;
+        fit();
+        refreshLabels();
+      }
+      $('#opacity').oninput = () => {
+        const value = $('#opacity').value + '%';
+        $('#opacity').style.setProperty('--amount', value);
+        $('output').value = value;
+        groups.areas.setStyle({ fillOpacity: opacity() });
+      };
+      function closeMenus() {
+        $('#map-menu').hidden = true;
+        $('#maps').setAttribute('aria-expanded', false);
+        $('#results').hidden = true;
+        $('#query').value = '';
+        $('header').classList.remove('searching');
+      }
+      $('#maps').onclick = () => {
+        const open = $('#map-menu').hidden;
+        closeMenus();
+        $('#map-menu').hidden = !open;
+        $('#maps').setAttribute('aria-expanded', open);
+      };
+      $('#bogor').onclick = () => {
+        closeMenus();
+        render(bogor);
+      };
+      $('#custom').onclick = () => {
+        closeMenus();
+        render(custom);
+      };
+      const query = $('#query');
+      function search() {
+        $('#map-menu').hidden = true;
+        $('#maps').setAttribute('aria-expanded', false);
+        const results = $('#results');
+        results.replaceChildren();
+        results.hidden = false;
+        const term = query.value.trim().toLowerCase();
+        for (const item of features) {
+          if (!item.name.toLowerCase().includes(term)) continue;
+          const result = entry(item);
+          result.className = 'option';
+          results.append(result);
+          if (results.childElementCount === 10) break;
+        }
+        if (!results.childElementCount)
+          results.append(element('p', 'No matching features. Try another name.'));
+      }
+      query.oninput = query.onfocus = search;
+      query.onkeydown = (e) => {
+        if (e.key === 'Enter' && !$('#results').hidden) $('#results button')?.click();
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          $('#results button')?.focus();
+        }
+      };
+      $('#results').onkeydown = (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          (e.key === 'ArrowDown'
+            ? e.target.nextElementSibling
+            : e.target.previousElementSibling || query
+          )?.focus();
+        }
+      };
+      $('#mobile-search').onclick = () => {
+        $('header').classList.add('searching');
+        query.focus();
+      };
+      $('#cancel-search').onclick = closeMenus;
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.search,.identity')) closeMenus();
+        if (mobile.matches && e.target.closest('#map')) panel(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if ($('dialog[open]')) return;
+        if (e.key === 'Escape') {
+          closeMenus();
+          query.blur();
+        }
+        if (e.key === '/' && e.target !== query) {
+          e.preventDefault();
+          $('#mobile-search').click();
+        }
+      });
+
+      // Validate the complete replacement before clearing the current map.
+      const position = (p) =>
+        Array.isArray(p) &&
+        Number.isFinite(p[0]) &&
+        Number.isFinite(p[1]) &&
+        Math.abs(p[0]) <= 180 &&
+        Math.abs(p[1]) <= 90;
+      const ring = (r) =>
+        Array.isArray(r) &&
+        r.length >= 4 &&
+        r.every(position) &&
+        r[0][0] === r.at(-1)[0] &&
+        r[0][1] === r.at(-1)[1];
+      const polygon = (p) => Array.isArray(p) && p.length > 0 && p.every(ring);
+      function importMap(text, filename) {
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          error('Enter valid GeoJSON or choose a .geojson file.');
+          return;
+        }
+        const list =
+          data?.type === 'FeatureCollection'
+            ? data.features
+            : [data?.type === 'Feature' ? data : { type: 'Feature', geometry: data }];
+        if (!Array.isArray(list) || !list.length) {
+          error('This map has no features.');
+          return;
+        }
+        for (const f of list) {
+          const g = f?.geometry,
+            c = g?.coordinates;
+          const valid =
+            g?.type === 'Point'
+              ? position(c)
+              : g?.type === 'Polygon'
+                ? polygon(c)
+                : g?.type === 'MultiPolygon' && Array.isArray(c) && c.length && c.every(polygon);
+          if (f?.type !== 'Feature' || !valid) {
+            error('Use Point, Polygon or MultiPolygon features with valid coordinates and closed rings.');
+            return;
+          }
+        }
+        const name =
+          (typeof data.name === 'string' && data.name.trim()) ||
+          filename?.replace(/\.(geo)?json$/i, '') ||
+          'Imported map';
+        if (location.hash) history.replaceState(null, '', location.href.split('#')[0]);
+        custom = { type: 'FeatureCollection', name, features: list };
+        $('#custom span').textContent = name;
+        $('#custom').hidden = false;
+        $('#importer').close();
+        render(custom);
+      }
+      function error(message) {
+        $('#error').hidden = false;
+        $('#error').textContent = message;
+      }
+      for (const button of $$('.import'))
+        button.onclick = () => {
+          closeMenus();
+          $('#error').hidden = true;
+          $('#paste').value = '';
+          $('#file').value = '';
+          $('#importer').showModal();
+        };
+      for (const button of $$('.close')) button.onclick = () => button.closest('dialog').close();
+      $('#load').onclick = () => importMap($('#paste').value);
+      $('#drop').onclick = () => $('#file').click();
+      async function openFile(file) {
+        if (!file) return;
+        let text;
+        try {
+          text = await file.text();
+        } catch {
+          error('Could not read the file. Choose another file.');
+          return;
+        }
+        if ($('#importer').open) importMap(text, file.name);
+      }
+      $('#file').onchange = (e) => openFile(e.target.files[0]);
+      $('#drop').ondragover = (e) => {
+        e.preventDefault();
+        $('#drop').classList.add('dragging');
+      };
+      $('#drop').ondragleave = () => $('#drop').classList.remove('dragging');
+      $('#drop').ondrop = (e) => {
+        e.preventDefault();
+        $('#drop').ondragleave();
+        openFile(e.dataTransfer.files[0]);
+      };
+
+      const coordinates = () => [map.getCenter().lat, map.getCenter().lng].map((v) => v.toFixed(5));
+      async function copy(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      $('#coords').onclick = async () => {
+        const text = coordinates().join(', ');
+        if (await copy(text)) notify('Coordinates copied');
+        else prompt('Copy coordinates', text);
+      };
+      $('#share').onclick = () => {
+        const local = dataset === bogor;
+        $('#instructions').textContent = local
+          ? 'Copy a link to this view, or download the map data.'
+          : 'Imported maps are private to this tab. Download the GeoJSON to share your data.';
+        $('#link').hidden = $('#copy').hidden = !local;
+        const state = new URLSearchParams({
+          view: [...coordinates(), map.getZoom()].join(','),
+          base,
+          opacity: $('#opacity').value,
+        });
+        for (const key in groups) state.set(key, Number(map.hasLayer(groups[key])));
+        $('#link').value = location.href.split('#')[0] + '#' + state;
+        $('#sharing').showModal();
+      };
+      $('#copy').onclick = async () => {
+        if (await copy($('#link').value)) {
+          $('#sharing').close();
+          notify('Map link copied');
+        } else {
+          $('#link').select();
+          $('#instructions').textContent = 'Copy the selected link.';
+        }
+      };
+      $('#export').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(dataset)], { type: 'application/geo+json' }));
+        a.download = dataset.name + '.geojson';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      $('#fit').onclick = () => fit();
+      $('#plus').onclick = () => map.zoomIn();
+      $('#minus').onclick = () => map.zoomOut();
+      $('#fullscreen').hidden = !document.fullscreenEnabled;
+      $('#fullscreen').onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          notify('Fullscreen is unavailable in this browser.');
+        }
+      };
+      let locationDot;
+      $('#locate').onclick = () => {
+        $('#locate').disabled = true;
+        map.locate({ timeout: 10000 });
+      };
+      map.on('locationfound', (e) => {
+        $('#locate').disabled = false;
+        locationDot?.remove();
+        locationDot = L.circleMarker(e.latlng, {
+          radius: 8,
+          color: 'white',
+          weight: 3,
+          fillColor: '#2563eb',
+          fillOpacity: 1,
+        }).addTo(map);
+        map.setView(e.latlng, 16);
+      });
+      map.on('locationerror', () => {
+        $('#locate').disabled = false;
+        notify('Location unavailable. Check browser permissions.');
+      });
+      map.on('zoomend', () => {
+        refreshLabels();
+        $('#plus').disabled = map.getZoom() >= 19;
+        $('#minus').disabled = map.getZoom() <= 2;
+      });
+      map.on('moveend', () => ($('#coords span').textContent = coordinates().join(',  ')));
+      render(bogor);
+      const view = params.get('view')?.split(',').map(Number);
+      if (view?.length === 3 && position([view[1], view[0]]) && Number.isFinite(view[2]))
+        map.setView(view, view[2], { animate: false });
+      for (const key in groups) if (params.get(key) === '0') showGroup(key, false);
+      if (params.has('opacity')) {
+        $('#opacity').value = params.get('opacity');
+        $('#opacity').oninput();
+      }
+      setBase(Object.hasOwn(bases, params.get('base')) ? params.get('base') : 'streets');
+      loadStreets();
+    </script>
+  </body>
+</html>
